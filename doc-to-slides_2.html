@@ -1,0 +1,1122 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>문서 → 슬라이드 변환기</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Poppins:wght@500;600;700;800&family=Lato:wght@400;500;700&display=swap" rel="stylesheet">
+<script src="https://cdnjs.cloudflare.com/ajax/libs/mammoth/1.11.0/mammoth.browser.min.js"></script>
+<style>
+  :root{
+    --navy:#1B2A4A;
+    --navy-soft:#243657;
+    --white:#FFFFFF;
+    --amber:#D98E3F;
+    --amber-soft:#F2D9B8;
+    --slate:#5A6472;
+    --bg:#F6F5F2;
+    --line:#E4E1D8;
+  }
+  *{box-sizing:border-box;}
+  body{
+    margin:0;
+    background:var(--bg);
+    color:var(--navy);
+    font-family:'Lato',sans-serif;
+    -webkit-font-smoothing:antialiased;
+  }
+  h1,h2,h3,.brand,.slide-title{font-family:'Poppins',sans-serif;}
+  .wrap{max-width:1080px;margin:0 auto;padding:40px 24px 100px;}
+  header.top{display:flex;align-items:center;justify-content:space-between;margin-bottom:36px;}
+  .brand{font-size:20px;font-weight:800;letter-spacing:-0.02em;color:var(--navy);display:flex;align-items:center;gap:10px;}
+  .brand .dot{width:10px;height:10px;background:var(--amber);border-radius:2px;display:inline-block;}
+  .subtitle{color:var(--slate);font-size:14px;margin-top:4px;}
+
+  .steps{display:flex;gap:8px;margin-bottom:32px;}
+  .step{flex:1;padding:14px 16px;border-radius:10px;background:#fff;border:1px solid var(--line);font-size:13px;color:var(--slate);position:relative;}
+  .step .num{font-family:'Poppins',sans-serif;font-weight:700;color:var(--amber);font-size:12px;display:block;margin-bottom:2px;}
+  .step.active{border-color:var(--amber);box-shadow:0 0 0 1px var(--amber);}
+
+  .tabs{display:flex;gap:0;margin-bottom:24px;border-bottom:2px solid var(--line);}
+  .tab{padding:12px 20px;cursor:pointer;font-weight:700;font-family:'Poppins',sans-serif;font-size:14px;color:var(--slate);border-bottom:3px solid transparent;margin-bottom:-2px;}
+  .tab.active{color:var(--navy);border-bottom-color:var(--amber);}
+
+  .panel{display:none;}
+  .panel.active{display:block;}
+
+  .card{background:#fff;border:1px solid var(--line);border-radius:14px;padding:24px;margin-bottom:20px;}
+  .card h3{margin:0 0 14px;font-size:15px;font-weight:700;}
+  .hint{color:var(--slate);font-size:12.5px;margin:6px 0 0;line-height:1.5;}
+
+  .dropzone{border:2px dashed var(--line);border-radius:12px;padding:28px;text-align:center;cursor:pointer;transition:.15s;background:#FBFAF8;}
+  .dropzone:hover, .dropzone.drag{border-color:var(--amber);background:#FDF6ED;}
+  .dropzone .icon{font-size:26px;margin-bottom:6px;}
+  .dropzone .fname{margin-top:10px;font-size:13px;font-weight:700;color:var(--navy);}
+  input[type=file]{display:none;}
+
+  .row2{display:grid;grid-template-columns:1fr 1fr;gap:16px;}
+  @media (max-width:720px){.row2{grid-template-columns:1fr;}}
+
+  button.primary{
+    background:var(--navy);color:#fff;border:none;border-radius:9px;
+    padding:12px 22px;font-family:'Poppins',sans-serif;font-weight:600;font-size:14px;
+    cursor:pointer;transition:.15s;
+  }
+  button.primary:hover{background:var(--navy-soft);}
+  button.primary:disabled{opacity:.4;cursor:not-allowed;}
+  button.ghost{
+    background:none;border:1px solid var(--line);color:var(--navy);border-radius:9px;
+    padding:10px 16px;font-family:'Poppins',sans-serif;font-weight:600;font-size:13px;cursor:pointer;
+  }
+  button.ghost:hover{border-color:var(--amber);color:var(--amber);}
+  button.iconbtn{
+    background:#fff;border:1px solid var(--line);border-radius:7px;width:30px;height:30px;
+    cursor:pointer;font-size:13px;display:flex;align-items:center;justify-content:center;color:var(--slate);
+  }
+  button.iconbtn:hover{border-color:var(--amber);color:var(--amber);}
+  button.iconbtn.danger:hover{border-color:#C0524A;color:#C0524A;}
+
+  .actions{display:flex;gap:10px;margin-top:16px;flex-wrap:wrap;}
+
+  select, textarea, input[type=text]{
+    width:100%;border:1px solid var(--line);border-radius:8px;padding:10px 12px;
+    font-family:'Lato',sans-serif;font-size:13.5px;color:var(--navy);background:#fff;
+  }
+  textarea{resize:vertical;min-height:70px;line-height:1.5;}
+  label.field-label{font-size:12px;font-weight:700;color:var(--slate);text-transform:uppercase;letter-spacing:.04em;display:block;margin-bottom:6px;}
+
+  .slide-card{background:#fff;border:1px solid var(--line);border-radius:12px;padding:18px;margin-bottom:14px;}
+  .slide-card-head{display:flex;align-items:center;justify-content:space-between;margin-bottom:14px;}
+  .slide-tag{font-family:'Poppins',sans-serif;font-weight:700;font-size:12px;color:var(--amber);background:var(--amber-soft);padding:4px 10px;border-radius:20px;}
+  .slide-card-controls{display:flex;gap:6px;}
+  .field{margin-bottom:12px;}
+  .imgpick{display:flex;align-items:center;gap:10px;}
+  .imgpick img{width:64px;height:44px;object-fit:cover;border-radius:6px;border:1px solid var(--line);}
+  .imgpick .placeholder{width:64px;height:44px;border-radius:6px;border:1px dashed var(--line);display:flex;align-items:center;justify-content:center;color:var(--slate);font-size:10px;}
+
+  #addSlideBtn{width:100%;padding:14px;border:2px dashed var(--line);border-radius:12px;background:none;color:var(--slate);font-family:'Poppins',sans-serif;font-weight:600;cursor:pointer;}
+  #addSlideBtn:hover{border-color:var(--amber);color:var(--amber);}
+
+  .preview-section{margin-top:36px;}
+  .preview-head{display:flex;align-items:center;justify-content:space-between;margin-bottom:16px;}
+  .preview-head h2{font-size:16px;margin:0;}
+  .preview-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(220px,1fr));gap:14px;}
+  .thumb{aspect-ratio:16/9;border-radius:8px;overflow:hidden;position:relative;border:1px solid var(--line);display:flex;flex-direction:column;}
+  .thumb .corner{position:absolute;right:0;bottom:0;width:10px;height:10px;background:var(--amber);}
+  .thumb-num{font-size:11px;color:var(--slate);margin-top:6px;text-align:center;}
+
+  .thumb.cover, .thumb.section, .thumb.closing{background:var(--navy);color:#fff;align-items:center;justify-content:center;text-align:center;padding:14px;}
+  .thumb.cover .t{font-family:'Poppins',sans-serif;font-weight:800;font-size:13px;}
+  .thumb.cover .bar{width:30px;height:2px;background:var(--amber);margin:8px auto 0;}
+  .thumb.section{align-items:flex-start;justify-content:center;padding:14px 16px;}
+  .thumb.section .n{font-family:'Poppins',sans-serif;color:var(--amber);font-weight:800;font-size:20px;}
+  .thumb.section .t{font-family:'Poppins',sans-serif;font-weight:700;font-size:12px;margin-top:2px;}
+  .thumb.closing .t{font-family:'Poppins',sans-serif;font-weight:700;font-size:13px;}
+
+  .thumb.text{background:#fff;}
+  .thumb.text .head{background:var(--navy);color:#fff;padding:8px 10px;font-family:'Poppins',sans-serif;font-weight:700;font-size:11px;}
+  .thumb.text .body{padding:8px 10px;font-size:9px;color:var(--slate);flex:1;overflow:hidden;}
+  .thumb.text .body div{margin-bottom:3px;}
+  .thumb.text .body div:before{content:"● ";color:var(--amber);}
+
+  .thumb.image-text{background:#fff;flex-direction:row;}
+  .thumb.image-text .imghalf{width:45%;background-size:cover;background-position:center;background-color:#eee;}
+  .thumb.image-text .txthalf{flex:1;padding:10px;display:flex;flex-direction:column;}
+  .thumb.image-text .txthalf .t{font-family:'Poppins',sans-serif;font-weight:700;font-size:11px;color:var(--navy);margin-bottom:4px;}
+  .thumb.image-text .txthalf .body{font-size:9px;color:var(--slate);}
+  .thumb.image-text .txthalf .body div:before{content:"● ";color:var(--amber);}
+
+  .thumb.image-full{background-size:cover;background-position:center;background-color:#333;justify-content:flex-end;}
+  .thumb.image-full .cap{background:rgba(217,142,63,.92);color:#fff;padding:6px 10px;font-family:'Poppins',sans-serif;font-weight:700;font-size:10px;}
+
+  .empty{color:var(--slate);font-size:13px;text-align:center;padding:30px 10px;}
+
+  .footer-bar{position:sticky;bottom:0;background:linear-gradient(0deg,var(--bg) 60%,transparent);padding-top:24px;margin-top:20px;}
+  .footer-bar .inner{background:#fff;border:1px solid var(--line);border-radius:14px;padding:16px 20px;display:flex;align-items:center;justify-content:space-between;box-shadow:0 8px 24px rgba(27,42,74,.08);flex-wrap:wrap;gap:10px;}
+  .footer-bar .count{font-size:13px;color:var(--slate);}
+  .footer-bar .count b{color:var(--navy);}
+
+  .status{font-size:12.5px;margin-top:10px;color:var(--slate);min-height:16px;}
+  .status.err{color:#C0524A;}
+  .status.ok{color:#2E7D4F;}
+</style>
+</head>
+<body>
+<div class="wrap">
+
+  <header class="top">
+    <div>
+      <div class="brand"><span class="dot"></span>Doc → Slides</div>
+      <div class="subtitle">문서를 업로드하면 지정된 템플릿 디자인으로 슬라이드를 자동 구성합니다</div>
+    </div>
+  </header>
+
+  <div class="steps">
+    <div class="step active"><span class="num">STEP 1</span>내용 입력 (자동 또는 직접 편집)</div>
+    <div class="step"><span class="num">STEP 2</span>슬라이드 미리보기 확인</div>
+    <div class="step"><span class="num">STEP 3</span>PPTX 다운로드 → 구글 슬라이드에 업로드</div>
+  </div>
+
+  <div class="tabs">
+    <div class="tab active" data-tab="auto">자동 생성</div>
+    <div class="tab" data-tab="manual">직접 편집</div>
+  </div>
+
+  <!-- AUTO MODE -->
+  <div class="panel active" id="panel-auto">
+    <div class="row2">
+      <div class="card">
+        <h3>1. 내용 문서 업로드</h3>
+        <div class="dropzone" id="dropDoc">
+          <div class="icon">📄</div>
+          <div>.docx 또는 .txt 파일을 클릭하거나 끌어다 놓으세요</div>
+          <div class="fname" id="docFileName"></div>
+        </div>
+        <input type="file" id="docInput" accept=".docx,.txt">
+        <p class="hint">txt 파일은 "# 제목", "## 섹션"처럼 앞에 #을 붙이면 표지·섹션 슬라이드로 자동 구분됩니다. 아무 표시가 없으면 첫 줄이 제목, 나머지는 본문 슬라이드로 처리돼요.</p>
+      </div>
+      <div class="card">
+        <h3>2. 사진 업로드 (선택)</h3>
+        <div class="dropzone" id="dropImgs">
+          <div class="icon">🖼️</div>
+          <div>사진 여러 장을 한 번에 선택하세요</div>
+          <div class="fname" id="imgFileNames"></div>
+        </div>
+        <input type="file" id="imgInput" accept="image/*" multiple>
+        <p class="hint">파일명을 "1_사진.jpg"처럼 숫자로 시작하게 하면 해당 순번의 본문 슬라이드에 정확히 매칭됩니다. 숫자가 없으면 순서대로 자동 배치돼요.</p>
+      </div>
+    </div>
+    <div class="actions">
+      <button class="primary" id="generateBtn" disabled>슬라이드 자동 생성</button>
+    </div>
+    <div class="status" id="autoStatus"></div>
+  </div>
+
+  <!-- MANUAL MODE -->
+  <div class="panel" id="panel-manual">
+    <div id="slideEditorList"></div>
+    <button id="addSlideBtn">+ 슬라이드 추가</button>
+  </div>
+
+  <div class="preview-section">
+    <div class="preview-head">
+      <h2>슬라이드 미리보기</h2>
+    </div>
+    <div class="preview-grid" id="previewGrid">
+      <div class="empty">아직 슬라이드가 없어요. 위에서 문서를 업로드하거나 슬라이드를 직접 추가해보세요.</div>
+    </div>
+  </div>
+
+</div>
+
+<div class="footer-bar">
+  <div class="wrap" style="padding:0 24px;">
+    <div class="inner">
+      <div class="count">총 <b id="slideCount">0</b>개 슬라이드</div>
+      <div style="display:flex;gap:10px;align-items:center;">
+        <span class="status" id="downloadStatus" style="margin:0;"></span>
+        <button class="primary" id="downloadBtn" disabled>PPTX 다운로드</button>
+      </div>
+    </div>
+  </div>
+</div>
+
+<script>
+(function(){
+  "use strict";
+
+  let slides = [];
+  let idSeq = 1;
+  let uploadedImages = []; // {name, dataUrl}
+  let docParsed = null;
+
+  const $ = (sel) => document.querySelector(sel);
+  const $$ = (sel) => Array.from(document.querySelectorAll(sel));
+
+  // ---------- Tabs ----------
+  $$('.tab').forEach(tab=>{
+    tab.addEventListener('click', ()=>{
+      $$('.tab').forEach(t=>t.classList.remove('active'));
+      $$('.panel').forEach(p=>p.classList.remove('active'));
+      tab.classList.add('active');
+      $('#panel-'+tab.dataset.tab).classList.add('active');
+    });
+  });
+
+  // ---------- Auto mode: file pickers ----------
+  const docInput = $('#docInput');
+  const imgInput = $('#imgInput');
+  $('#dropDoc').addEventListener('click', ()=>docInput.click());
+  $('#dropImgs').addEventListener('click', ()=>imgInput.click());
+
+  ['dragover','dragenter'].forEach(evt=>{
+    $('#dropDoc').addEventListener(evt, e=>{e.preventDefault(); $('#dropDoc').classList.add('drag');});
+    $('#dropImgs').addEventListener(evt, e=>{e.preventDefault(); $('#dropImgs').classList.add('drag');});
+  });
+  ['dragleave','drop'].forEach(evt=>{
+    $('#dropDoc').addEventListener(evt, e=>{e.preventDefault(); $('#dropDoc').classList.remove('drag');});
+    $('#dropImgs').addEventListener(evt, e=>{e.preventDefault(); $('#dropImgs').classList.remove('drag');});
+  });
+  $('#dropDoc').addEventListener('drop', e=>{
+    if(e.dataTransfer.files.length){ docInput.files = e.dataTransfer.files; handleDocFile(); }
+  });
+  $('#dropImgs').addEventListener('drop', e=>{
+    if(e.dataTransfer.files.length){ imgInput.files = e.dataTransfer.files; handleImgFiles(); }
+  });
+
+  docInput.addEventListener('change', handleDocFile);
+  imgInput.addEventListener('change', handleImgFiles);
+
+  function setAutoStatus(msg, type){
+    const el = $('#autoStatus');
+    el.textContent = msg || '';
+    el.className = 'status' + (type ? ' '+type : '');
+  }
+
+  function handleDocFile(){
+    const file = docInput.files[0];
+    if(!file) return;
+    $('#docFileName').textContent = file.name;
+    setAutoStatus('문서를 읽는 중...', '');
+    const reader = new FileReader();
+
+    if(file.name.toLowerCase().endsWith('.docx')){
+      reader.onload = function(e){
+        mammoth.convertToHtml({arrayBuffer: e.target.result})
+          .then(function(result){
+            docParsed = { type:'html', content: result.value };
+            setAutoStatus('문서를 불러왔어요. "슬라이드 자동 생성"을 눌러주세요.', 'ok');
+            checkGenerateReady();
+          })
+          .catch(function(err){
+            setAutoStatus('문서를 읽는 중 오류가 발생했어요: ' + err.message, 'err');
+          });
+      };
+      reader.readAsArrayBuffer(file);
+    } else {
+      reader.onload = function(e){
+        docParsed = { type:'text', content: e.target.result };
+        setAutoStatus('문서를 불러왔어요. "슬라이드 자동 생성"을 눌러주세요.', 'ok');
+        checkGenerateReady();
+      };
+      reader.readAsText(file, 'utf-8');
+    }
+  }
+
+  function handleImgFiles(){
+    const files = Array.from(imgInput.files || []);
+    if(!files.length) return;
+    uploadedImages = [];
+    let loaded = 0;
+    $('#imgFileNames').textContent = files.map(f=>f.name).join(', ');
+    files.forEach(file=>{
+      const reader = new FileReader();
+      reader.onload = function(e){
+        uploadedImages.push({name:file.name, dataUrl:e.target.result});
+        loaded++;
+        if(loaded === files.length){
+          setAutoStatus('사진 ' + files.length + '장을 불러왔어요.', 'ok');
+          checkGenerateReady();
+        }
+      };
+      reader.readAsDataURL(file);
+    });
+  }
+
+  function checkGenerateReady(){
+    $('#generateBtn').disabled = !docParsed;
+  }
+
+  $('#generateBtn').addEventListener('click', ()=>{
+    if(!docParsed) return;
+    try{
+      const blocks = docParsed.type === 'html' ? blocksFromHtml(docParsed.content) : blocksFromText(docParsed.content);
+      const built = buildSlidesFromBlocks(blocks);
+      distributeImages(built, uploadedImages);
+      slides = built;
+      idSeq = slides.length + 1;
+      renderEditor();
+      renderPreview();
+      setAutoStatus('슬라이드 ' + slides.length + '개를 생성했어요. 아래 미리보기와 "직접 편집" 탭에서 조정할 수 있어요.', 'ok');
+    }catch(err){
+      setAutoStatus('슬라이드 생성 중 오류: ' + err.message, 'err');
+    }
+  });
+
+  // ---------- Parsing ----------
+  function blocksFromHtml(html){
+    const doc = new DOMParser().parseFromString(html, 'text/html');
+    const blocks = [];
+    Array.from(doc.body.children).forEach(el=>{
+      const tag = el.tagName.toLowerCase();
+      if(tag === 'h1' || tag === 'h2' || tag === 'h3'){
+        blocks.push({type: tag === 'h1' ? 'h1' : 'h2', text: el.textContent.trim()});
+      } else if(tag === 'ul' || tag === 'ol'){
+        Array.from(el.querySelectorAll('li')).forEach(li=>{
+          const t = li.textContent.trim();
+          if(t) blocks.push({type:'p', text:t});
+        });
+      } else if(tag === 'p'){
+        const t = el.textContent.trim();
+        if(t) blocks.push({type:'p', text:t});
+      }
+    });
+    return blocks;
+  }
+
+  function blocksFromText(text){
+    const lines = text.split(/\r?\n/);
+    const blocks = [];
+    let buffer = [];
+    function flush(){
+      const t = buffer.join(' ').trim();
+      if(t) blocks.push({type:'p', text:t});
+      buffer = [];
+    }
+    lines.forEach(line=>{
+      const trimmed = line.trim();
+      if(trimmed.startsWith('## ')){
+        flush();
+        blocks.push({type:'h2', text: trimmed.slice(3).trim()});
+      } else if(trimmed.startsWith('# ')){
+        flush();
+        blocks.push({type:'h1', text: trimmed.slice(2).trim()});
+      } else if(trimmed === ''){
+        flush();
+      } else {
+        buffer.push(trimmed);
+      }
+    });
+    flush();
+    return blocks;
+  }
+
+  function buildSlidesFromBlocks(blocks){
+    const out = [];
+    let i = 0;
+    let title = '제목 없음';
+
+    if(blocks.length && blocks[0].type === 'h1'){
+      title = blocks[0].text;
+      i = 1;
+    } else if(blocks.length && blocks[0].type === 'p'){
+      title = blocks[0].text.length <= 40 ? blocks[0].text : '문서 제목';
+      i = blocks[0].text.length <= 40 ? 1 : 0;
+    }
+    out.push(mkSlide('cover', {title: title}));
+
+    let currentBullets = [];
+    let currentSectionTitle = null;
+    let hasSection = false;
+
+    function flushContent(){
+      if(currentBullets.length === 0) return;
+      const chunkSize = 5;
+      for(let c = 0; c < currentBullets.length; c += chunkSize){
+        const chunk = currentBullets.slice(c, c + chunkSize);
+        out.push(mkSlide('text', {
+          title: currentSectionTitle ? (c === 0 ? currentSectionTitle : currentSectionTitle + ' (계속)') : (c === 0 ? '개요' : '개요 (계속)'),
+          bullets: chunk
+        }));
+      }
+      currentBullets = [];
+    }
+
+    for(; i < blocks.length; i++){
+      const b = blocks[i];
+      if(b.type === 'h2'){
+        flushContent();
+        hasSection = true;
+        currentSectionTitle = b.text;
+        out.push(mkSlide('section', {title: b.text}));
+      } else if(b.type === 'p'){
+        currentBullets.push(b.text.length > 140 ? b.text.slice(0,140) + '…' : b.text);
+      }
+    }
+    flushContent();
+    out.push(mkSlide('closing', {title: '감사합니다'}));
+    return out;
+  }
+
+  function mkSlide(layout, overrides){
+    return Object.assign({
+      id: 'slide-' + (idSeq++),
+      layout: layout,
+      title: '',
+      bullets: [],
+      image: null
+    }, overrides || {});
+  }
+
+  function distributeImages(slideArr, images){
+    if(!images || !images.length) return;
+    const contentIdx = [];
+    slideArr.forEach((s, idx)=>{ if(s.layout === 'text') contentIdx.push(idx); });
+    if(!contentIdx.length){
+      images.forEach(img=>{
+        slideArr.push(mkSlide('image-full', {title: '', image: img.dataUrl}));
+      });
+      return;
+    }
+    const usedSlideIdx = new Set();
+    const leftover = [];
+
+    images.forEach(img=>{
+      const m = img.name.match(/^(\d+)[_\-\s]/);
+      if(m){
+        const n = parseInt(m[1], 10);
+        const targetIdx = contentIdx[n - 1];
+        if(targetIdx !== undefined && !usedSlideIdx.has(targetIdx)){
+          slideArr[targetIdx].layout = 'image-text';
+          slideArr[targetIdx].image = img.dataUrl;
+          usedSlideIdx.add(targetIdx);
+          return;
+        }
+      }
+      leftover.push(img);
+    });
+
+    let ptr = 0;
+    leftover.forEach(img=>{
+      while(ptr < contentIdx.length && usedSlideIdx.has(contentIdx[ptr])) ptr++;
+      if(ptr < contentIdx.length){
+        const idx = contentIdx[ptr];
+        slideArr[idx].layout = 'image-text';
+        slideArr[idx].image = img.dataUrl;
+        usedSlideIdx.add(idx);
+        ptr++;
+      } else {
+        slideArr.push(mkSlide('image-full', {title:'', image: img.dataUrl}));
+      }
+    });
+  }
+
+  // ---------- Manual editor ----------
+  const layoutLabels = {
+    cover:'표지', section:'섹션 구분', text:'본문 (텍스트)', 'image-text':'본문 (사진+텍스트)',
+    'image-full':'풀사진', closing:'마무리'
+  };
+
+  $('#addSlideBtn').addEventListener('click', ()=>{
+    slides.push(mkSlide('text', {title:'새 슬라이드', bullets:['내용을 입력하세요']}));
+    renderEditor();
+    renderPreview();
+  });
+
+  function renderEditor(){
+    const list = $('#slideEditorList');
+    list.innerHTML = '';
+    if(!slides.length){
+      list.innerHTML = '<div class="empty">슬라이드가 없어요. 아래 버튼으로 추가해보세요.</div>';
+      return;
+    }
+    slides.forEach((s, idx)=>{
+      const card = document.createElement('div');
+      card.className = 'slide-card';
+
+      const needsBullets = (s.layout === 'text' || s.layout === 'image-text');
+      const needsImage = (s.layout === 'image-text' || s.layout === 'image-full');
+      const isCap = (s.layout === 'image-full');
+
+      card.innerHTML = `
+        <div class="slide-card-head">
+          <span class="slide-tag">${idx+1}. ${layoutLabels[s.layout]}</span>
+          <div class="slide-card-controls">
+            <button class="iconbtn" data-act="up" title="위로">↑</button>
+            <button class="iconbtn" data-act="down" title="아래로">↓</button>
+            <button class="iconbtn danger" data-act="del" title="삭제">✕</button>
+          </div>
+        </div>
+        <div class="field">
+          <label class="field-label">레이아웃</label>
+          <select data-field="layout">
+            ${Object.keys(layoutLabels).map(k=>`<option value="${k}" ${k===s.layout?'selected':''}>${layoutLabels[k]}</option>`).join('')}
+          </select>
+        </div>
+        <div class="field">
+          <label class="field-label">${isCap ? '캡션' : '제목'}</label>
+          <input type="text" data-field="title" value="${escapeAttr(s.title)}" placeholder="${isCap?'사진 설명을 입력하세요':'슬라이드 제목'}">
+        </div>
+        ${needsBullets ? `
+        <div class="field">
+          <label class="field-label">본문 (한 줄에 하나씩 = 불릿 하나)</label>
+          <textarea data-field="bullets" placeholder="내용을 한 줄씩 입력하세요">${escapeText((s.bullets||[]).join('\n'))}</textarea>
+        </div>` : ''}
+        ${needsImage ? `
+        <div class="field">
+          <label class="field-label">사진</label>
+          <div class="imgpick">
+            ${s.image ? `<img src="${s.image}">` : `<div class="placeholder">없음</div>`}
+            <input type="file" accept="image/*" data-field="image">
+            <button class="ghost" data-act="pickimg" type="button">사진 선택</button>
+            ${s.image ? `<button class="ghost" data-act="rmimg" type="button">제거</button>` : ''}
+          </div>
+        </div>` : ''}
+      `;
+
+      // events
+      card.querySelector('[data-act="up"]').addEventListener('click', ()=>{
+        if(idx > 0){ [slides[idx-1], slides[idx]] = [slides[idx], slides[idx-1]]; renderEditor(); renderPreview(); }
+      });
+      card.querySelector('[data-act="down"]').addEventListener('click', ()=>{
+        if(idx < slides.length-1){ [slides[idx+1], slides[idx]] = [slides[idx], slides[idx+1]]; renderEditor(); renderPreview(); }
+      });
+      card.querySelector('[data-act="del"]').addEventListener('click', ()=>{
+        slides.splice(idx,1); renderEditor(); renderPreview();
+      });
+      card.querySelector('[data-field="layout"]').addEventListener('change', (e)=>{
+        s.layout = e.target.value; renderEditor(); renderPreview();
+      });
+      card.querySelector('[data-field="title"]').addEventListener('input', (e)=>{
+        s.title = e.target.value; renderPreview();
+      });
+      const bulletsEl = card.querySelector('[data-field="bullets"]');
+      if(bulletsEl){
+        bulletsEl.addEventListener('input', (e)=>{
+          s.bullets = e.target.value.split('\n').map(x=>x.trim()).filter(Boolean);
+          renderPreview();
+        });
+      }
+      const imgFileInput = card.querySelector('[data-field="image"]');
+      const pickBtn = card.querySelector('[data-act="pickimg"]');
+      if(pickBtn){
+        pickBtn.addEventListener('click', ()=> imgFileInput.click());
+        imgFileInput.addEventListener('change', ()=>{
+          const f = imgFileInput.files[0];
+          if(!f) return;
+          const reader = new FileReader();
+          reader.onload = (e)=>{ s.image = e.target.result; renderEditor(); renderPreview(); };
+          reader.readAsDataURL(f);
+        });
+      }
+      const rmBtn = card.querySelector('[data-act="rmimg"]');
+      if(rmBtn){
+        rmBtn.addEventListener('click', ()=>{ s.image = null; renderEditor(); renderPreview(); });
+      }
+
+      list.appendChild(card);
+    });
+  }
+
+  function escapeAttr(str){
+    return (str||'').replace(/&/g,'&amp;').replace(/"/g,'&quot;').replace(/</g,'&lt;');
+  }
+  function escapeText(str){
+    return (str||'').replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;');
+  }
+
+  // ---------- Preview ----------
+  function renderPreview(){
+    const grid = $('#previewGrid');
+    grid.innerHTML = '';
+    $('#slideCount').textContent = slides.length;
+    $('#downloadBtn').disabled = slides.length === 0;
+
+    if(!slides.length){
+      grid.innerHTML = '<div class="empty">아직 슬라이드가 없어요. 위에서 문서를 업로드하거나 슬라이드를 직접 추가해보세요.</div>';
+      return;
+    }
+
+    let sectionCount = 0;
+    slides.forEach((s, idx)=>{
+      const wrapDiv = document.createElement('div');
+      const thumb = document.createElement('div');
+      thumb.className = 'thumb ' + s.layout;
+
+      if(s.layout === 'cover'){
+        thumb.innerHTML = `<div class="t">${escapeText(s.title)}</div><div class="bar"></div><div class="corner"></div>`;
+      } else if(s.layout === 'section'){
+        sectionCount++;
+        thumb.innerHTML = `<div class="n">${String(sectionCount).padStart(2,'0')}</div><div class="t">${escapeText(s.title)}</div><div class="corner"></div>`;
+      } else if(s.layout === 'closing'){
+        thumb.innerHTML = `<div class="t">${escapeText(s.title)}</div><div class="corner"></div>`;
+      } else if(s.layout === 'text'){
+        thumb.innerHTML = `<div class="head">${escapeText(s.title)}</div><div class="body">${(s.bullets||[]).map(b=>`<div>${escapeText(b)}</div>`).join('')}</div><div class="corner"></div>`;
+      } else if(s.layout === 'image-text'){
+        thumb.innerHTML = `<div class="imghalf" style="background-image:url('${s.image||''}')"></div><div class="txthalf"><div class="t">${escapeText(s.title)}</div><div class="body">${(s.bullets||[]).map(b=>`<div>${escapeText(b)}</div>`).join('')}</div></div><div class="corner"></div>`;
+      } else if(s.layout === 'image-full'){
+        thumb.style.backgroundImage = `url('${s.image||''}')`;
+        thumb.innerHTML = `<div class="cap">${escapeText(s.title)}</div><div class="corner"></div>`;
+      }
+
+      wrapDiv.appendChild(thumb);
+      const numEl = document.createElement('div');
+      numEl.className = 'thumb-num';
+      numEl.textContent = (idx+1) + ' · ' + layoutLabels[s.layout];
+      wrapDiv.appendChild(numEl);
+      grid.appendChild(wrapDiv);
+    });
+  }
+
+  // ---------- PPTX export ----------
+  function setDownloadStatus(msg, type){
+    const el = $('#downloadStatus');
+    el.textContent = msg || '';
+    el.className = 'status' + (type ? ' '+type : '');
+  }
+
+  $('#downloadBtn').addEventListener('click', async ()=>{
+    if(!slides.length) return;
+    setDownloadStatus('PPTX 생성 중...', '');
+    $('#downloadBtn').disabled = true;
+    try{
+      await generatePptx();
+      setDownloadStatus('다운로드 완료! 구글 드라이브에 업로드 후 "Google Slides로 열기"를 선택하세요.', 'ok');
+    }catch(err){
+      setDownloadStatus('생성 중 오류: ' + err.message, 'err');
+    }finally{
+      $('#downloadBtn').disabled = false;
+    }
+  });
+
+  const NAVY = '1B2A4A';
+  const AMBER = 'D98E3F';
+  const SLATE = '5A6472';
+  const WHITE = 'FFFFFF';
+  const SLIDE_W = 10, SLIDE_H = 5.63;
+
+  // ===================================================================
+  // Self-contained PPTX (OOXML + ZIP) writer — no external library needed
+  // ===================================================================
+
+  function emu(inches){ return Math.round(inches * 914400); }
+  function pt100(pt){ return Math.round(pt * 100); } // font size units for a:rPr sz
+  function xmlEsc(s){
+    return String(s==null ? '' : s)
+      .replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;')
+      .replace(/"/g,'&quot;').replace(/'/g,'&apos;');
+  }
+
+  // ---- CRC32 ----
+  const CRC_TABLE = (function(){
+    const table = new Uint32Array(256);
+    for(let n=0;n<256;n++){
+      let c = n;
+      for(let k=0;k<8;k++){ c = (c & 1) ? (0xEDB88320 ^ (c >>> 1)) : (c >>> 1); }
+      table[n] = c >>> 0;
+    }
+    return table;
+  })();
+  function crc32(bytes){
+    let crc = 0xFFFFFFFF;
+    for(let i=0;i<bytes.length;i++){
+      crc = CRC_TABLE[(crc ^ bytes[i]) & 0xFF] ^ (crc >>> 8);
+    }
+    return (crc ^ 0xFFFFFFFF) >>> 0;
+  }
+
+  // ---- Minimal growable byte writer ----
+  function ByteWriter(){ this.chunks = []; this.length = 0; }
+  ByteWriter.prototype.pushBytes = function(arr){ this.chunks.push(arr); this.length += arr.length; };
+  ByteWriter.prototype.pushU16 = function(v){ this.pushBytes(new Uint8Array([v & 0xFF, (v >>> 8) & 0xFF])); };
+  ByteWriter.prototype.pushU32 = function(v){ this.pushBytes(new Uint8Array([v & 0xFF, (v >>> 8) & 0xFF, (v >>> 16) & 0xFF, (v >>> 24) & 0xFF])); };
+  ByteWriter.prototype.toUint8Array = function(){
+    const out = new Uint8Array(this.length);
+    let off = 0;
+    for(const c of this.chunks){ out.set(c, off); off += c.length; }
+    return out;
+  };
+
+  // ---- Minimal ZIP (STORE / no compression) builder ----
+  function buildZip(files){ // files: [{name, data: Uint8Array}]
+    const localWriter = new ByteWriter();
+    const offsets = [];
+    const enc = new TextEncoder();
+
+    files.forEach(f=>{
+      offsets.push(localWriter.length);
+      const nameBytes = enc.encode(f.name);
+      const crc = crc32(f.data);
+      localWriter.pushU32(0x04034b50);
+      localWriter.pushU16(20);
+      localWriter.pushU16(0);
+      localWriter.pushU16(0);
+      localWriter.pushU16(0);
+      localWriter.pushU16(0x21);
+      localWriter.pushU32(crc);
+      localWriter.pushU32(f.data.length);
+      localWriter.pushU32(f.data.length);
+      localWriter.pushU16(nameBytes.length);
+      localWriter.pushU16(0);
+      localWriter.pushBytes(nameBytes);
+      localWriter.pushBytes(f.data);
+    });
+
+    const centralWriter = new ByteWriter();
+    files.forEach((f,i)=>{
+      const nameBytes = enc.encode(f.name);
+      const crc = crc32(f.data);
+      centralWriter.pushU32(0x02014b50);
+      centralWriter.pushU16(20);
+      centralWriter.pushU16(20);
+      centralWriter.pushU16(0);
+      centralWriter.pushU16(0);
+      centralWriter.pushU16(0);
+      centralWriter.pushU16(0x21);
+      centralWriter.pushU32(crc);
+      centralWriter.pushU32(f.data.length);
+      centralWriter.pushU32(f.data.length);
+      centralWriter.pushU16(nameBytes.length);
+      centralWriter.pushU16(0);
+      centralWriter.pushU16(0);
+      centralWriter.pushU16(0);
+      centralWriter.pushU16(0);
+      centralWriter.pushU32(0);
+      centralWriter.pushU32(offsets[i]);
+      centralWriter.pushBytes(nameBytes);
+    });
+
+    const centralOffset = localWriter.length;
+    const centralSize = centralWriter.length;
+    const endWriter = new ByteWriter();
+    endWriter.pushU32(0x06054b50);
+    endWriter.pushU16(0);
+    endWriter.pushU16(0);
+    endWriter.pushU16(files.length);
+    endWriter.pushU16(files.length);
+    endWriter.pushU32(centralSize);
+    endWriter.pushU32(centralOffset);
+    endWriter.pushU16(0);
+
+    const total = new ByteWriter();
+    total.pushBytes(localWriter.toUint8Array());
+    total.pushBytes(centralWriter.toUint8Array());
+    total.pushBytes(endWriter.toUint8Array());
+    return total.toUint8Array();
+  }
+
+  // ---- data URL helpers ----
+  function dataUrlToBytes(dataUrl){
+    const commaIdx = dataUrl.indexOf(',');
+    const meta = dataUrl.substring(5, commaIdx);
+    const mime = meta.split(';')[0] || 'image/png';
+    const raw = dataUrl.substring(commaIdx + 1);
+    const binStr = atob(raw);
+    const bytes = new Uint8Array(binStr.length);
+    for(let i=0;i<binStr.length;i++) bytes[i] = binStr.charCodeAt(i);
+    return {bytes, mime};
+  }
+  function extFromMime(mime){
+    if(mime.indexOf('png') !== -1) return 'png';
+    if(mime.indexOf('jpeg') !== -1 || mime.indexOf('jpg') !== -1) return 'jpeg';
+    if(mime.indexOf('gif') !== -1) return 'gif';
+    return 'png';
+  }
+  function getImageNaturalSize(dataUrl){
+    return new Promise(resolve=>{
+      const img = new Image();
+      img.onload = ()=> resolve({w: img.naturalWidth || 1, h: img.naturalHeight || 1});
+      img.onerror = ()=> resolve({w: 1, h: 1});
+      img.src = dataUrl;
+    });
+  }
+  function coverSrcRect(boxW, boxH, imgW, imgH){
+    const targetAspect = boxW / boxH;
+    const imgAspect = imgW / imgH;
+    let l=0,t=0,r=0,b=0;
+    if(imgAspect > targetAspect){
+      const cropPct = Math.round((1 - targetAspect / imgAspect) / 2 * 100000);
+      l = cropPct; r = cropPct;
+    } else if(imgAspect < targetAspect){
+      const cropPct = Math.round((1 - imgAspect / targetAspect) / 2 * 100000);
+      t = cropPct; b = cropPct;
+    }
+    return {l,t,r,b};
+  }
+
+  // ---- OOXML shape builders (coordinates in inches) ----
+  let shapeIdSeq = 1;
+  function nextShapeId(){ return ++shapeIdSeq; }
+
+  function rectShapeXml(xIn,yIn,wIn,hIn,colorHex){
+    const id = nextShapeId();
+    return `<p:sp><p:nvSpPr><p:cNvPr id="${id}" name="Rect${id}"/><p:cNvSpPr/><p:nvPr/></p:nvSpPr>`+
+      `<p:spPr><a:xfrm><a:off x="${emu(xIn)}" y="${emu(yIn)}"/><a:ext cx="${emu(wIn)}" cy="${emu(hIn)}"/></a:xfrm>`+
+      `<a:prstGeom prst="rect"><a:avLst/></a:prstGeom><a:solidFill><a:srgbClr val="${colorHex}"/></a:solidFill><a:ln><a:noFill/></a:ln></p:spPr>`+
+      `<p:txBody><a:bodyPr/><a:lstStyle/><a:p/></p:txBody></p:sp>`;
+  }
+
+  function textBoxXml(xIn,yIn,wIn,hIn,text,opts){
+    opts = opts || {};
+    const id = nextShapeId();
+    const fontFace = opts.fontFace || 'Lato';
+    const sizePt = opts.sizePt || 14;
+    const bold = opts.bold ? ' b="1"' : '';
+    const color = opts.color || '000000';
+    const align = opts.align === 'center' ? ' algn="ctr"' : '';
+    const anchor = opts.anchor || 't'; // t, ctr, b
+    return `<p:sp><p:nvSpPr><p:cNvPr id="${id}" name="Text${id}"/><p:cNvSpPr txBox="1"/><p:nvPr/></p:nvSpPr>`+
+      `<p:spPr><a:xfrm><a:off x="${emu(xIn)}" y="${emu(yIn)}"/><a:ext cx="${emu(wIn)}" cy="${emu(hIn)}"/></a:xfrm>`+
+      `<a:prstGeom prst="rect"><a:avLst/></a:prstGeom><a:noFill/></p:spPr>`+
+      `<p:txBody><a:bodyPr wrap="square" anchor="${anchor}"><a:noAutofit/></a:bodyPr><a:lstStyle/>`+
+      `<a:p><a:pPr${align}/><a:r><a:rPr lang="ko-KR" sz="${pt100(sizePt)}"${bold} dirty="0"><a:solidFill><a:srgbClr val="${color}"/></a:solidFill><a:latin typeface="${fontFace}"/><a:ea typeface="${fontFace}"/></a:rPr><a:t>${xmlEsc(text)}</a:t></a:r></a:p>`+
+      `</p:txBody></p:sp>`;
+  }
+
+  function bulletBoxXml(xIn,yIn,wIn,hIn,bullets,opts){
+    opts = opts || {};
+    const id = nextShapeId();
+    const fontFace = opts.fontFace || 'Lato';
+    const sizePt = opts.sizePt || 14;
+    const color = opts.color || '000000';
+    const bulletColor = opts.bulletColor || AMBER;
+    const paras = (bullets||[]).map(b=>
+      `<a:p><a:pPr marL="228600" indent="-228600"><a:buFont typeface="Arial"/><a:buChar char="●"/><a:buClr><a:srgbClr val="${bulletColor}"/></a:buClr><a:spcAft><a:spcPts val="800"/></a:spcAft></a:pPr>`+
+      `<a:r><a:rPr lang="ko-KR" sz="${pt100(sizePt)}" dirty="0"><a:solidFill><a:srgbClr val="${color}"/></a:solidFill><a:latin typeface="${fontFace}"/><a:ea typeface="${fontFace}"/></a:rPr><a:t>${xmlEsc(b)}</a:t></a:r></a:p>`
+    ).join('');
+    if(!paras) return '';
+    return `<p:sp><p:nvSpPr><p:cNvPr id="${id}" name="Bullets${id}"/><p:cNvSpPr txBox="1"/><p:nvPr/></p:nvSpPr>`+
+      `<p:spPr><a:xfrm><a:off x="${emu(xIn)}" y="${emu(yIn)}"/><a:ext cx="${emu(wIn)}" cy="${emu(hIn)}"/></a:xfrm>`+
+      `<a:prstGeom prst="rect"><a:avLst/></a:prstGeom><a:noFill/></p:spPr>`+
+      `<p:txBody><a:bodyPr wrap="square" anchor="t"><a:noAutofit/></a:bodyPr><a:lstStyle/>${paras}</p:txBody></p:sp>`;
+  }
+
+  function pictureXml(relId, xIn,yIn,wIn,hIn, srcRect){
+    const id = nextShapeId();
+    const srcRectTag = srcRect ? `<a:srcRect l="${srcRect.l}" t="${srcRect.t}" r="${srcRect.r}" b="${srcRect.b}"/>` : '';
+    return `<p:pic><p:nvPicPr><p:cNvPr id="${id}" name="Pic${id}"/><p:cNvPicPr><a:picLocks noChangeAspect="1"/></p:cNvPicPr><p:nvPr/></p:nvPicPr>`+
+      `<p:blipFill><a:blip r:embed="${relId}"/>${srcRectTag}<a:stretch><a:fillRect/></a:stretch></p:blipFill>`+
+      `<p:spPr><a:xfrm><a:off x="${emu(xIn)}" y="${emu(yIn)}"/><a:ext cx="${emu(wIn)}" cy="${emu(hIn)}"/></a:xfrm><a:prstGeom prst="rect"><a:avLst/></a:prstGeom></p:spPr></p:pic>`;
+  }
+
+  function cornerMarkerXml(){
+    return rectShapeXml(9.85, 5.48, 0.15, 0.15, AMBER);
+  }
+
+  // ---- Build one slide's XML + its image relationships ----
+  async function buildSlide(s, sectionNumber){
+    shapeIdSeq = 1;
+    let shapes = '';
+    let bg = WHITE;
+    let imageRel = null; // {relId, bytes, ext}
+
+    async function embedImage(){
+      const {bytes, mime} = dataUrlToBytes(s.image);
+      const ext = extFromMime(mime);
+      imageRel = {relId: 'rId2', bytes, ext};
+      return imageRel;
+    }
+
+    if(s.layout === 'cover'){
+      bg = NAVY;
+      shapes += textBoxXml(0.6,2.2,8.8,1.2, s.title||'', {fontFace:'Poppins', sizePt:36, bold:true, color:WHITE, align:'center', anchor:'ctr'});
+      shapes += rectShapeXml(4.6,3.35,0.8,0.03, AMBER);
+      shapes += cornerMarkerXml();
+
+    } else if(s.layout === 'section'){
+      bg = NAVY;
+      shapes += textBoxXml(0.7,2.0,2.2,1.4, String(sectionNumber).padStart(2,'0'), {fontFace:'Poppins', sizePt:54, bold:true, color:AMBER, anchor:'ctr'});
+      shapes += textBoxXml(2.9,2.0,6.4,1.4, s.title||'', {fontFace:'Poppins', sizePt:28, bold:true, color:WHITE, anchor:'ctr'});
+      shapes += cornerMarkerXml();
+
+    } else if(s.layout === 'closing'){
+      bg = NAVY;
+      shapes += textBoxXml(0.6,2.3,8.8,1.0, s.title||'감사합니다', {fontFace:'Poppins', sizePt:32, bold:true, color:WHITE, align:'center', anchor:'ctr'});
+      shapes += cornerMarkerXml();
+
+    } else if(s.layout === 'text'){
+      bg = WHITE;
+      shapes += rectShapeXml(0,0,SLIDE_W,0.85, NAVY);
+      shapes += textBoxXml(0.5,0,9,0.85, s.title||'', {fontFace:'Poppins', sizePt:20, bold:true, color:WHITE, anchor:'ctr'});
+      shapes += bulletBoxXml(0.6,1.2,8.8,3.9, s.bullets, {fontFace:'Lato', sizePt:16, color:NAVY, bulletColor:AMBER});
+      shapes += cornerMarkerXml();
+
+    } else if(s.layout === 'image-text'){
+      bg = WHITE;
+      if(s.image){
+        const {w:imgW, h:imgH} = await getImageNaturalSize(s.image);
+        const rect = coverSrcRect(4.4, SLIDE_H, imgW, imgH);
+        await embedImage();
+        shapes += pictureXml('rId2', 0,0,4.4,SLIDE_H, rect);
+      } else {
+        shapes += rectShapeXml(0,0,4.4,SLIDE_H, 'EDEBE4');
+      }
+      shapes += textBoxXml(4.75,0.5,4.75,0.8, s.title||'', {fontFace:'Poppins', sizePt:20, bold:true, color:NAVY});
+      shapes += bulletBoxXml(4.75,1.4,4.75,3.7, s.bullets, {fontFace:'Lato', sizePt:14, color:SLATE, bulletColor:AMBER});
+      shapes += cornerMarkerXml();
+
+    } else if(s.layout === 'image-full'){
+      if(s.image){
+        const {w:imgW, h:imgH} = await getImageNaturalSize(s.image);
+        const rect = coverSrcRect(SLIDE_W, SLIDE_H, imgW, imgH);
+        await embedImage();
+        shapes += pictureXml('rId2', 0,0,SLIDE_W,SLIDE_H, rect);
+      } else {
+        bg = '333333';
+      }
+      if(s.title){
+        shapes += rectShapeXml(0,4.85,SLIDE_W,0.78, AMBER);
+        shapes += textBoxXml(0.4,4.85,9.2,0.78, s.title, {fontFace:'Poppins', sizePt:16, bold:true, color:WHITE, anchor:'ctr'});
+      }
+      shapes += cornerMarkerXml();
+    }
+
+    const slideXml = `<?xml version="1.0" encoding="UTF-8" standalone="yes"?>\n`+
+      `<p:sld xmlns:a="http://schemas.openxmlformats.org/drawingml/2006/main" xmlns:r="http://schemas.openxmlformats.org/officeDocument/2006/relationships" xmlns:p="http://schemas.openxmlformats.org/presentationml/2006/main">`+
+      `<p:cSld><p:bg><p:bgPr><a:solidFill><a:srgbClr val="${bg}"/></a:solidFill><a:effectLst/></p:bgPr></p:bg>`+
+      `<p:spTree><p:nvGrpSpPr><p:cNvPr id="1" name=""/><p:cNvGrpSpPr/><p:nvPr/></p:nvGrpSpPr><p:grpSpPr/>`+
+      shapes +
+      `</p:spTree></p:cSld><p:clrMapOvr><a:masterClrMapping/></p:clrMapOvr></p:sld>`;
+
+    const rels = [{Id:'rId1', Type:'http://schemas.openxmlformats.org/officeDocument/2006/relationships/slideLayout', Target:'../slideLayouts/slideLayout1.xml'}];
+    if(imageRel){
+      rels.push({Id: imageRel.relId, Type:'http://schemas.openxmlformats.org/officeDocument/2006/relationships/image', Target: null});
+    }
+    const relsXml = `<?xml version="1.0" encoding="UTF-8" standalone="yes"?>\n`+
+      `<Relationships xmlns="http://schemas.openxmlformats.org/package/2006/relationships">`+
+      rels.map(r=>`<Relationship Id="${r.Id}" Type="${r.Type}" Target="${r.Target || ''}"/>`).join('')+
+      `</Relationships>`;
+
+    return {slideXml, relsXml, imageRel};
+  }
+
+  const THEME_XML = `<?xml version="1.0" encoding="UTF-8" standalone="yes"?>\n`+
+    `<a:theme xmlns:a="http://schemas.openxmlformats.org/drawingml/2006/main" name="Custom">`+
+    `<a:themeElements><a:clrScheme name="Custom">`+
+    `<a:dk1><a:sysClr val="windowText" lastClr="000000"/></a:dk1><a:lt1><a:sysClr val="window" lastClr="FFFFFF"/></a:lt1>`+
+    `<a:dk2><a:srgbClr val="${NAVY}"/></a:dk2><a:lt2><a:srgbClr val="F6F5F2"/></a:lt2>`+
+    `<a:accent1><a:srgbClr val="${AMBER}"/></a:accent1><a:accent2><a:srgbClr val="${SLATE}"/></a:accent2>`+
+    `<a:accent3><a:srgbClr val="${NAVY}"/></a:accent3><a:accent4><a:srgbClr val="${AMBER}"/></a:accent4>`+
+    `<a:accent5><a:srgbClr val="${SLATE}"/></a:accent5><a:accent6><a:srgbClr val="${NAVY}"/></a:accent6>`+
+    `<a:hlink><a:srgbClr val="${AMBER}"/></a:hlink><a:folHlink><a:srgbClr val="${SLATE}"/></a:folHlink>`+
+    `</a:clrScheme><a:fontScheme name="Custom"><a:majorFont><a:latin typeface="Poppins"/><a:ea typeface=""/><a:cs typeface=""/></a:majorFont>`+
+    `<a:minorFont><a:latin typeface="Lato"/><a:ea typeface=""/><a:cs typeface=""/></a:minorFont></a:fontScheme>`+
+    `<a:fmtScheme name="Custom"><a:fillStyleLst><a:solidFill><a:schemeClr val="phClr"/></a:solidFill><a:solidFill><a:schemeClr val="phClr"/></a:solidFill><a:solidFill><a:schemeClr val="phClr"/></a:solidFill></a:fillStyleLst>`+
+    `<a:lnStyleLst><a:ln w="6350"><a:solidFill><a:schemeClr val="phClr"/></a:solidFill></a:ln><a:ln w="12700"><a:solidFill><a:schemeClr val="phClr"/></a:solidFill></a:ln><a:ln w="19050"><a:solidFill><a:schemeClr val="phClr"/></a:solidFill></a:ln></a:lnStyleLst>`+
+    `<a:effectStyleLst><a:effectStyle><a:effectLst/></a:effectStyle><a:effectStyle><a:effectLst/></a:effectStyle><a:effectStyle><a:effectLst/></a:effectStyle></a:effectStyleLst>`+
+    `<a:bgFillStyleLst><a:solidFill><a:schemeClr val="phClr"/></a:solidFill><a:solidFill><a:schemeClr val="phClr"/></a:solidFill><a:solidFill><a:schemeClr val="phClr"/></a:solidFill></a:bgFillStyleLst></a:fmtScheme>`+
+    `</a:themeElements></a:theme>`;
+
+  const SLIDE_MASTER_XML = `<?xml version="1.0" encoding="UTF-8" standalone="yes"?>\n`+
+    `<p:sldMaster xmlns:a="http://schemas.openxmlformats.org/drawingml/2006/main" xmlns:r="http://schemas.openxmlformats.org/officeDocument/2006/relationships" xmlns:p="http://schemas.openxmlformats.org/presentationml/2006/main">`+
+    `<p:cSld><p:bg><p:bgPr><a:solidFill><a:srgbClr val="FFFFFF"/></a:solidFill><a:effectLst/></p:bgPr></p:bg>`+
+    `<p:spTree><p:nvGrpSpPr><p:cNvPr id="1" name=""/><p:cNvGrpSpPr/><p:nvPr/></p:nvGrpSpPr><p:grpSpPr/></p:spTree></p:cSld>`+
+    `<p:clrMap bg1="lt1" tx1="dk1" bg2="lt2" tx2="dk2" accent1="accent1" accent2="accent2" accent3="accent3" accent4="accent4" accent5="accent5" accent6="accent6" hlink="hlink" folHlink="folHlink"/>`+
+    `<p:sldLayoutIdLst><p:sldLayoutId id="2147483649" r:id="rId1"/></p:sldLayoutIdLst></p:sldMaster>`;
+
+  const SLIDE_MASTER_RELS_XML = `<?xml version="1.0" encoding="UTF-8" standalone="yes"?>\n`+
+    `<Relationships xmlns="http://schemas.openxmlformats.org/package/2006/relationships">`+
+    `<Relationship Id="rId1" Type="http://schemas.openxmlformats.org/officeDocument/2006/relationships/slideLayout" Target="../slideLayouts/slideLayout1.xml"/>`+
+    `<Relationship Id="rId2" Type="http://schemas.openxmlformats.org/officeDocument/2006/relationships/theme" Target="../theme/theme1.xml"/>`+
+    `</Relationships>`;
+
+  const SLIDE_LAYOUT_XML = `<?xml version="1.0" encoding="UTF-8" standalone="yes"?>\n`+
+    `<p:sldLayout xmlns:a="http://schemas.openxmlformats.org/drawingml/2006/main" xmlns:r="http://schemas.openxmlformats.org/officeDocument/2006/relationships" xmlns:p="http://schemas.openxmlformats.org/presentationml/2006/main" type="blank" preserve="1">`+
+    `<p:cSld name="Blank"><p:spTree><p:nvGrpSpPr><p:cNvPr id="1" name=""/><p:cNvGrpSpPr/><p:nvPr/></p:nvGrpSpPr><p:grpSpPr/></p:spTree></p:cSld>`+
+    `<p:clrMapOvr><a:masterClrMapping/></p:clrMapOvr></p:sldLayout>`;
+
+  const SLIDE_LAYOUT_RELS_XML = `<?xml version="1.0" encoding="UTF-8" standalone="yes"?>\n`+
+    `<Relationships xmlns="http://schemas.openxmlformats.org/package/2006/relationships">`+
+    `<Relationship Id="rId1" Type="http://schemas.openxmlformats.org/officeDocument/2006/relationships/slideMaster" Target="../slideMasters/slideMaster1.xml"/>`+
+    `</Relationships>`;
+
+  const CORE_XML = `<?xml version="1.0" encoding="UTF-8" standalone="yes"?>\n`+
+    `<cp:coreProperties xmlns:cp="http://schemas.openxmlformats.org/package/2006/metadata/core-properties" xmlns:dc="http://purl.org/dc/elements/1.1/" xmlns:dcterms="http://purl.org/dc/terms/" xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance">`+
+    `<dc:title>Slides</dc:title><dc:creator>Doc to Slides</dc:creator></cp:coreProperties>`;
+
+  const APP_XML = `<?xml version="1.0" encoding="UTF-8" standalone="yes"?>\n`+
+    `<Properties xmlns="http://schemas.openxmlformats.org/officeDocument/2006/extended-properties" xmlns:vt="http://schemas.openxmlformats.org/officeDocument/2006/docPropsVTypes">`+
+    `<Application>Doc to Slides</Application></Properties>`;
+
+  async function generatePptx(){
+    const enc = new TextEncoder();
+    const files = [];
+    const addXml = (path, xml)=> files.push({name: path, data: enc.encode(xml)});
+
+    let sectionCounter = 0;
+    const slideParts = [];
+    for(const s of slides){
+      if(s.layout === 'section') sectionCounter++;
+      const built = await buildSlide(s, sectionCounter);
+      slideParts.push(built);
+    }
+
+    const n = slideParts.length;
+
+    // [Content_Types].xml
+    let contentTypes = `<?xml version="1.0" encoding="UTF-8" standalone="yes"?>\n`+
+      `<Types xmlns="http://schemas.openxmlformats.org/package/2006/content-types">`+
+      `<Default Extension="rels" ContentType="application/vnd.openxmlformats-package.relationships+xml"/>`+
+      `<Default Extension="xml" ContentType="application/xml"/>`+
+      `<Default Extension="png" ContentType="image/png"/>`+
+      `<Default Extension="jpeg" ContentType="image/jpeg"/>`+
+      `<Default Extension="gif" ContentType="image/gif"/>`+
+      `<Override PartName="/ppt/presentation.xml" ContentType="application/vnd.openxmlformats-officedocument.presentationml.presentation.main+xml"/>`+
+      `<Override PartName="/ppt/slideMasters/slideMaster1.xml" ContentType="application/vnd.openxmlformats-officedocument.presentationml.slideMaster+xml"/>`+
+      `<Override PartName="/ppt/slideLayouts/slideLayout1.xml" ContentType="application/vnd.openxmlformats-officedocument.presentationml.slideLayout+xml"/>`+
+      `<Override PartName="/ppt/theme/theme1.xml" ContentType="application/vnd.openxmlformats-officedocument.theme+xml"/>`+
+      `<Override PartName="/docProps/core.xml" ContentType="application/vnd.openxmlformats-package.core-properties+xml"/>`+
+      `<Override PartName="/docProps/app.xml" ContentType="application/vnd.openxmlformats-officedocument.extended-properties+xml"/>`;
+    for(let i=1;i<=n;i++){
+      contentTypes += `<Override PartName="/ppt/slides/slide${i}.xml" ContentType="application/vnd.openxmlformats-officedocument.presentationml.slide+xml"/>`;
+    }
+    contentTypes += `</Types>`;
+    addXml('[Content_Types].xml', contentTypes);
+
+    addXml('_rels/.rels', `<?xml version="1.0" encoding="UTF-8" standalone="yes"?>\n`+
+      `<Relationships xmlns="http://schemas.openxmlformats.org/package/2006/relationships">`+
+      `<Relationship Id="rId1" Type="http://schemas.openxmlformats.org/officeDocument/2006/relationships/officeDocument" Target="ppt/presentation.xml"/>`+
+      `<Relationship Id="rId2" Type="http://schemas.openxmlformats.org/package/2006/relationships/metadata/core-properties" Target="docProps/core.xml"/>`+
+      `<Relationship Id="rId3" Type="http://schemas.openxmlformats.org/officeDocument/2006/relationships/extended-properties" Target="docProps/app.xml"/>`+
+      `</Relationships>`);
+
+    addXml('docProps/core.xml', CORE_XML);
+    addXml('docProps/app.xml', APP_XML);
+    addXml('ppt/theme/theme1.xml', THEME_XML);
+    addXml('ppt/slideMasters/slideMaster1.xml', SLIDE_MASTER_XML);
+    addXml('ppt/slideMasters/_rels/slideMaster1.xml.rels', SLIDE_MASTER_RELS_XML);
+    addXml('ppt/slideLayouts/slideLayout1.xml', SLIDE_LAYOUT_XML);
+    addXml('ppt/slideLayouts/_rels/slideLayout1.xml.rels', SLIDE_LAYOUT_RELS_XML);
+
+    // presentation.xml
+    let sldIdList = '';
+    let presRels = `<?xml version="1.0" encoding="UTF-8" standalone="yes"?>\n`+
+      `<Relationships xmlns="http://schemas.openxmlformats.org/package/2006/relationships">`+
+      `<Relationship Id="rIdMaster1" Type="http://schemas.openxmlformats.org/officeDocument/2006/relationships/slideMaster" Target="slideMasters/slideMaster1.xml"/>`;
+    for(let i=1;i<=n;i++){
+      sldIdList += `<p:sldId id="${255+i}" r:id="rIdSlide${i}"/>`;
+      presRels += `<Relationship Id="rIdSlide${i}" Type="http://schemas.openxmlformats.org/officeDocument/2006/relationships/slide" Target="slides/slide${i}.xml"/>`;
+    }
+    presRels += `</Relationships>`;
+    addXml('ppt/_rels/presentation.xml.rels', presRels);
+
+    addXml('ppt/presentation.xml', `<?xml version="1.0" encoding="UTF-8" standalone="yes"?>\n`+
+      `<p:presentation xmlns:a="http://schemas.openxmlformats.org/drawingml/2006/main" xmlns:r="http://schemas.openxmlformats.org/officeDocument/2006/relationships" xmlns:p="http://schemas.openxmlformats.org/presentationml/2006/main">`+
+      `<p:sldMasterIdLst><p:sldMasterId id="2147483648" r:id="rIdMaster1"/></p:sldMasterIdLst>`+
+      `<p:sldIdLst>${sldIdList}</p:sldIdLst>`+
+      `<p:sldSz cx="${emu(SLIDE_W)}" cy="${emu(SLIDE_H)}"/>`+
+      `<p:notesSz cx="6858000" cy="9144000"/></p:presentation>`);
+
+    // slides + their rels + media
+    slideParts.forEach((part, idx)=>{
+      const i = idx + 1;
+      addXml(`ppt/slides/slide${i}.xml`, part.slideXml);
+      let relsXml = part.relsXml;
+      if(part.imageRel){
+        const mediaName = `image_s${i}.${part.imageRel.ext}`;
+        relsXml = relsXml.replace('Target="null"', `Target="../media/${mediaName}"`).replace('Target=""', `Target="../media/${mediaName}"`);
+        files.push({name: `ppt/media/${mediaName}`, data: part.imageRel.bytes});
+      }
+      files.push({name: `ppt/slides/_rels/slide${i}.xml.rels`, data: enc.encode(relsXml)});
+    });
+
+    const zipBytes = buildZip(files);
+    const blob = new Blob([zipBytes], {type: 'application/vnd.openxmlformats-officedocument.presentationml.presentation'});
+    const url = URL.createObjectURL(blob);
+    const a = document.createElement('a');
+    a.href = url;
+    a.download = 'slides.pptx';
+    document.body.appendChild(a);
+    a.click();
+    document.body.removeChild(a);
+    setTimeout(()=> URL.revokeObjectURL(url), 5000);
+  }
+
+  // init
+  renderEditor();
+  renderPreview();
+})();
+</script>
+</body>
+</html>
